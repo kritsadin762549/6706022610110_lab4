@@ -1,3 +1,4 @@
+
 // App: ขอรายการจาก API แล้วแสดงผล
 //
 // CP1 ดึงด้วย fetch + useEffect
@@ -14,31 +15,19 @@
 //
 // CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { getItems } from "./api";
 import { listAvailable } from "./domain/borrowRules";
 import { EquipmentList } from "./components/EquipmentList";
-import type { Equipment } from "./types";
+import { AddForm } from "./components/AddForm";
 
 export default function App() {
-  const [items, setItems] = useState<Equipment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data: items = [], isLoading, error } = useQuery({
+    queryKey: ["items"],
+    queryFn: getItems,
+  });
 
-  useEffect(() => {
-    getItems()
-      .then((data) => {
-        setItems(data);
-      })
-      .catch((err: Error) => {
-        setError(err.message);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
-
-  if (loading) {
+  if (isLoading) {
     return (
       <main>
         <h1>ระบบยืม-คืนอุปกรณ์</h1>
@@ -51,7 +40,7 @@ export default function App() {
     return (
       <main>
         <h1>ระบบยืม-คืนอุปกรณ์</h1>
-        <p role="alert">{error}</p>
+        <p role="alert">{error.message}</p>
       </main>
     );
   }
@@ -59,9 +48,13 @@ export default function App() {
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+
+      <AddForm />
+
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
       </p>
+
       <EquipmentList items={items} />
     </main>
   );
